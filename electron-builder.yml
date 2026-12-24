@@ -31,6 +31,14 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: StarNote
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  installerHeaderIcon: assets/icon.ico
+  installerSidebar: assets/installerSidebar.bmp
+  uninstallerSidebar: assets/installerSidebar.bmp
+  installerHeader: assets/installerHeader.bmp
+  displayLanguageSelector: false
+  language: "1041"
 
 mac:
   icon: assets/icon.png
@@ -45,6 +53,22 @@ mac:
         - arm64
         - x64
   artifactName: StarNote-${version}-${arch}.${ext}
+
+dmg:
+  title: StarNote
+  background: assets/dmg-background.png
+  iconSize: 108
+  window:
+    width: 660
+    height: 400
+  contents:
+    - x: 185
+      y: 178
+      type: file
+    - x: 475
+      y: 178
+      type: link
+      path: /Applications
 
 linux:
   icon: assets/icon.png
@@ -64,4 +88,4 @@ linux:
 publish:
   provider: github
   owner: mana-camo
-  repo: starnote-desktop
+  repo: starnote-app

@@ -24,4 +24,5 @@ contextBridge.exposeInMainWorld("starnoteDesktop", {
   onAuthResult: (cb) => subscribe("starnote:auth-result", cb),
   onUpdateAvailable: (cb) => subscribe("starnote:update-available", cb),
   onSettingsChanged: (cb) => subscribe("starnote:settings-changed", cb),
+  onWindowRestored: (cb) => subscribe("starnote:window-restored", cb),
 });

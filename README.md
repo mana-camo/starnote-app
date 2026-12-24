@@ -45,4 +45,4 @@ git push origin v1.0.0
 
 ## Web 側との連携仕様
 
-`types/starnote-desktop.d.ts` および `docs/WEB_INTEGRATION.md` を参照してください。
+`types/starnote-app.d.ts` および `docs/WEB_INTEGRATION.md` を参照してください。

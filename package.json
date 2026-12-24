@@ -1,5 +1,5 @@
 {
-  "name": "starnote-desktop",
+  "name": "starnote-app",
   "version": "1.0.0",
   "description": "StarNote (学園アイドルマスター Wiki & Tools) デスクトップアプリ",
   "main": "src/main.js",

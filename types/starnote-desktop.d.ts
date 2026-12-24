@@ -40,6 +40,7 @@ export interface StarNoteDesktopAPI {
   onAuthResult(cb: (result: { ok: boolean; returnPath?: string; error?: string }) => void): () => void;
   onUpdateAvailable(cb: (info: { version: string; url: string }) => void): () => void;
   onSettingsChanged(cb: (settings: StarNoteDesktopSettings) => void): () => void;
+  onWindowRestored(cb: (info: { reason: "minimize" | "tray" | "shortcut" | string; timestamp: number }) => void): () => void;
 }
 
 declare global {

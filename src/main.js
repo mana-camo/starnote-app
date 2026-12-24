@@ -79,14 +79,28 @@ function buildDesktopUserAgent(baseUa) {
   return `${baseUa} StarNoteDesktop/${version}`;
 }
 
-function showMainWindow() {
+let lastRestoreBroadcastAt = 0;
+
+function emitWindowRestored(reason) {
+  const now = Date.now();
+  if (now - lastRestoreBroadcastAt < 600) return;
+  lastRestoreBroadcastAt = now;
+  broadcast("starnote:window-restored", { reason, timestamp: now });
+}
+
+function showMainWindow(reason = "tray") {
   if (!mainWindow) {
     createMainWindow();
     return;
   }
-  if (mainWindow.isMinimized()) mainWindow.restore();
+  const wasMinimized = mainWindow.isMinimized();
+  const wasHidden = !mainWindow.isVisible();
+  if (wasMinimized) mainWindow.restore();
   mainWindow.show();
   mainWindow.focus();
+  if (wasMinimized || wasHidden) {
+    emitWindowRestored(wasMinimized ? "minimize" : reason);
+  }
 }
 
 function toggleMainWindow() {
@@ -97,7 +111,7 @@ function toggleMainWindow() {
   if (mainWindow.isVisible() && mainWindow.isFocused()) {
     mainWindow.hide();
   } else {
-    showMainWindow();
+    showMainWindow("shortcut");
   }
 }
 
@@ -508,6 +522,10 @@ function createMainWindow() {
 
   mainWindow.on("move", () => {
     if (!mainWindow?.isMaximized()) persistWindowBounds();
+  });
+
+  mainWindow.on("restore", () => {
+    emitWindowRestored("minimize");
   });
 
   mainWindow.on("closed", () => {

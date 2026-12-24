@@ -1,7 +1,7 @@
 const APP_URL = process.env.STARNOTE_APP_URL || "https://starnote-83w.pages.dev";
 const APP_ORIGIN = new URL(APP_URL).origin;
 const PROTOCOL_SCHEME = "starnote";
-const GITHUB_REPO = "mana-camo/starnote-desktop";
+const GITHUB_REPO = "mana-camo/starnote-app";
 const RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases`;
 const LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 const UPDATE_CHECK_INTERVAL_MS = 1000 * 60 * 60 * 6; // 6 hours
