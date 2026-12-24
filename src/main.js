@@ -79,13 +79,28 @@ function buildDesktopUserAgent(baseUa) {
   return `${baseUa} StarNoteDesktop/${version}`;
 }
 
+const INTRO_AWAY_THRESHOLD_MS = 10 * 60 * 1000; // 10 minutes
 let lastRestoreBroadcastAt = 0;
+let lastHiddenAt = null;
+
+function markWindowHidden() {
+  if (lastHiddenAt === null) {
+    lastHiddenAt = Date.now();
+  }
+}
 
 function emitWindowRestored(reason) {
   const now = Date.now();
   if (now - lastRestoreBroadcastAt < 600) return;
   lastRestoreBroadcastAt = now;
-  broadcast("starnote:window-restored", { reason, timestamp: now });
+  const awayMs = lastHiddenAt !== null ? Math.max(0, now - lastHiddenAt) : 0;
+  lastHiddenAt = null;
+  broadcast("starnote:window-restored", {
+    reason,
+    timestamp: now,
+    awayMs,
+    shouldPlayIntro: awayMs >= INTRO_AWAY_THRESHOLD_MS,
+  });
 }
 
 function showMainWindow(reason = "tray") {
@@ -109,6 +124,7 @@ function toggleMainWindow() {
     return;
   }
   if (mainWindow.isVisible() && mainWindow.isFocused()) {
+    markWindowHidden();
     mainWindow.hide();
   } else {
     showMainWindow("shortcut");
@@ -390,33 +406,17 @@ function compareVersions(a, b) {
   return 0;
 }
 
+function parseMandatoryFlag(bodyText, currentVersion) {
+  const body = String(bodyText || "");
+  if (/\[force-update\]|\[required\]/i.test(body)) return true;
+  const minMatch = body.match(/min-version:\s*v?(\d+\.\d+\.\d+)/i);
+  if (minMatch && compareVersions(minMatch[1], currentVersion) > 0) return true;
+  return false;
+}
+
 async function checkForUpdates({ manual = false } = {}) {
   const currentVersion = app.getVersion();
 
-  // On packaged Windows builds, prefer electron-updater if available
-  if (process.platform === "win32" && app.isPackaged && autoUpdater) {
-    try {
-      autoUpdater.autoDownload = false;
-      const result = await autoUpdater.checkForUpdates();
-      const latest = result?.updateInfo?.version;
-      if (latest && compareVersions(latest, currentVersion) > 0) {
-        broadcast("starnote:update-available", { version: latest, url: RELEASES_URL });
-        notifyUser({
-          title: `StarNote v${latest} が公開されています`,
-          body: "クリックして最新バージョンを確認できます。",
-        });
-        return { updateAvailable: true, currentVersion, latestVersion: latest, url: RELEASES_URL };
-      }
-      if (manual) {
-        notifyUser({ title: "StarNote", body: `最新バージョン（v${currentVersion}）を利用中です。` });
-      }
-      return { updateAvailable: false, currentVersion, latestVersion: currentVersion, url: RELEASES_URL };
-    } catch (err) {
-      console.warn("[StarNote Desktop] autoUpdater check failed, falling back to API:", err.message);
-    }
-  }
-
-  // Fallback for macOS / Linux / unpackaged builds: check GitHub Releases API
   try {
     const res = await fetch(LATEST_RELEASE_API, {
       headers: {
@@ -429,22 +429,44 @@ async function checkForUpdates({ manual = false } = {}) {
     const tag = String(data.tag_name || "").trim();
     const latest = tag.replace(/^v/, "");
     const htmlUrl = isSafeExternalUrl(data.html_url) ? data.html_url : RELEASES_URL;
+    const mandatory = parseMandatoryFlag(data.body, currentVersion);
 
     if (latest && compareVersions(latest, currentVersion) > 0) {
-      broadcast("starnote:update-available", { version: latest, url: htmlUrl });
+      const payload = { version: latest, url: htmlUrl, mandatory };
+      broadcast("starnote:update-available", payload);
       notifyUser({
-        title: `StarNote v${latest} が公開されています`,
-        body: "Releases ページから最新インストーラーを入手できます。",
+        title: mandatory ? `StarNote の必須アップデート（v${latest}）` : `StarNote v${latest} が公開されています`,
+        body: mandatory
+          ? "引き続き利用するには最新版へ更新してください。"
+          : "アプリ上部の「更新する」ボタンから更新できます。",
       });
-      return { updateAvailable: true, currentVersion, latestVersion: latest, url: htmlUrl };
+      return { updateAvailable: true, currentVersion, latestVersion: latest, url: htmlUrl, mandatory };
     }
     if (manual) {
       notifyUser({ title: "StarNote", body: `最新バージョン（v${currentVersion}）を利用中です。` });
     }
-    return { updateAvailable: false, currentVersion, latestVersion: currentVersion, url: RELEASES_URL };
+    return { updateAvailable: false, currentVersion, latestVersion: currentVersion, url: RELEASES_URL, mandatory: false };
   } catch (err) {
     return { updateAvailable: false, currentVersion, error: err.message };
   }
+}
+
+async function installUpdate() {
+  if (process.platform === "win32" && app.isPackaged && autoUpdater) {
+    try {
+      autoUpdater.autoDownload = true;
+      autoUpdater.once("update-downloaded", () => {
+        isQuitting = true;
+        autoUpdater.quitAndInstall(false, true);
+      });
+      await autoUpdater.checkForUpdates();
+      return { ok: true, mode: "auto-updater" };
+    } catch (err) {
+      console.warn("[StarNote Desktop] autoUpdater failed, opening Releases:", err.message);
+    }
+  }
+  await shell.openExternal(RELEASES_URL);
+  return { ok: true, mode: "releases" };
 }
 
 function createMainWindow() {
@@ -508,10 +530,19 @@ function createMainWindow() {
     mainWindow?.loadFile(path.join(__dirname, "offline.html"));
   });
 
+  mainWindow.on("minimize", () => {
+    markWindowHidden();
+  });
+
+  mainWindow.on("hide", () => {
+    markWindowHidden();
+  });
+
   mainWindow.on("close", (event) => {
     persistWindowBounds();
     if (!isQuitting && settings.minimizeToTray) {
       event.preventDefault();
+      markWindowHidden();
       mainWindow.hide();
     }
   });
@@ -598,8 +629,14 @@ function registerIpcHandlers() {
     return { ok: true };
   });
 
+  ipcMain.handle("starnote:install-update", async (event) => {
+    assertTrustedSender(event);
+    return installUpdate();
+  });
+
   ipcMain.handle("starnote:hide-to-tray", (event) => {
     assertTrustedSender(event);
+    markWindowHidden();
     mainWindow?.hide();
     return { ok: true };
   });

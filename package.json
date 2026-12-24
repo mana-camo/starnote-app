@@ -1,7 +1,7 @@
 {
   "name": "starnote-app",
   "version": "1.0.0",
-  "description": "StarNote (学園アイドルマスター Wiki & Tools) デスクトップアプリ",
+  "description": "StarNote",
   "main": "src/main.js",
   "author": "Mana",
   "license": "UNLICENSED",

@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld("starnoteDesktop", {
   showNotification: (payload) => ipcRenderer.invoke("starnote:notify", payload),
   checkForUpdates: () => ipcRenderer.invoke("starnote:check-updates"),
   openReleases: () => ipcRenderer.invoke("starnote:open-releases"),
+  installUpdate: () => ipcRenderer.invoke("starnote:install-update"),
   hideToTray: () => ipcRenderer.invoke("starnote:hide-to-tray"),
   quitApp: () => ipcRenderer.invoke("starnote:quit"),
   onAuthResult: (cb) => subscribe("starnote:auth-result", cb),

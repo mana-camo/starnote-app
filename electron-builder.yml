@@ -18,6 +18,7 @@ protocols:
 
 win:
   icon: assets/icon.ico
+  requestedExecutionLevel: asInvoker
   target:
     - target: nsis
       arch:
@@ -26,7 +27,8 @@ win:
 
 nsis:
   oneClick: false
-  perMachine: false
+  perMachine: true
+  allowElevation: true
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
@@ -37,8 +39,10 @@ nsis:
   installerSidebar: assets/installerSidebar.bmp
   uninstallerSidebar: assets/installerSidebar.bmp
   installerHeader: assets/installerHeader.bmp
+  include: assets/installer.nsh
   displayLanguageSelector: false
   language: "1041"
+  deleteAppDataOnUninstall: true
 
 mac:
   icon: assets/icon.png
