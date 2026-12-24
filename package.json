@@ -1,0 +1,23 @@
+{
+  "name": "starnote-desktop",
+  "version": "1.0.0",
+  "description": "StarNote (学園アイドルマスター Wiki & Tools) デスクトップアプリ",
+  "main": "src/main.js",
+  "author": "Mana",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64",
+    "build:mac": "electron-builder --mac --arm64 --x64",
+    "build:linux": "electron-builder --linux --x64",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8"
+  }
+}

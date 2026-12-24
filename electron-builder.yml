@@ -1,0 +1,67 @@
+appId: dev.starnote.desktop
+productName: StarNote
+copyright: Copyright © 2026 Mana
+
+directories:
+  output: dist
+  buildResources: assets
+
+files:
+  - src/**/*
+  - assets/**/*
+  - package.json
+
+protocols:
+  - name: StarNote Protocol
+    schemes:
+      - starnote
+
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: StarNote-Setup-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: StarNote
+
+mac:
+  icon: assets/icon.png
+  category: public.app-category.utilities
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  artifactName: StarNote-${version}-${arch}.${ext}
+
+linux:
+  icon: assets/icon.png
+  category: Utility
+  maintainer: Mana
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  mimeTypes:
+    - x-scheme-handler/starnote
+  artifactName: StarNote-${version}-${arch}.${ext}
+
+publish:
+  provider: github
+  owner: mana-camo
+  repo: starnote-desktop
