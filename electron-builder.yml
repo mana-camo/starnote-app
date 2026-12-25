@@ -61,16 +61,16 @@ mac:
 dmg:
   title: StarNote
   background: assets/dmg-background.png
-  iconSize: 108
+  iconSize: 104
   window:
     width: 660
     height: 400
   contents:
     - x: 185
-      y: 178
+      y: 185
       type: file
     - x: 475
-      y: 178
+      y: 185
       type: link
       path: /Applications
 
