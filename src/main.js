@@ -89,18 +89,42 @@ function markWindowHidden() {
   }
 }
 
+let isReloadingOnRestore = false;
+
+
+
 function emitWindowRestored(reason) {
   const now = Date.now();
   if (now - lastRestoreBroadcastAt < 600) return;
   lastRestoreBroadcastAt = now;
   const awayMs = lastHiddenAt !== null ? Math.max(0, now - lastHiddenAt) : 0;
   lastHiddenAt = null;
+  const shouldPlayIntro = awayMs >= INTRO_AWAY_THRESHOLD_MS;
   broadcast("starnote:window-restored", {
     reason,
     timestamp: now,
     awayMs,
-    shouldPlayIntro: awayMs >= INTRO_AWAY_THRESHOLD_MS,
+    shouldPlayIntro,
   });
+
+  // 10分以上の非表示・最小化から復帰した際、起動アニメーションとあわせて裏で再読み込み（Ctrl+R 相当）を実行
+  if (shouldPlayIntro && mainWindow && !mainWindow.isDestroyed() && !isReloadingOnRestore) {
+    const currentUrl = mainWindow.webContents.getURL();
+    if (isAllowedOrigin(currentUrl)) {
+      isReloadingOnRestore = true;
+      setTimeout(() => {
+        try {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.reloadIgnoringCache();
+          }
+        } finally {
+          setTimeout(() => {
+            isReloadingOnRestore = false;
+          }, 1500);
+        }
+      }, 220);
+    }
+  }
 }
 
 function showMainWindow(reason = "tray") {
