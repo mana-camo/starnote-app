@@ -18,6 +18,7 @@ protocols:
 
 win:
   icon: assets/icon.ico
+  executableName: StarNote
   requestedExecutionLevel: asInvoker
   target:
     - target: nsis
