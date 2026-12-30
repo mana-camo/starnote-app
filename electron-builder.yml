@@ -1,5 +1,5 @@
 appId: dev.starnote.desktop
-productName: StarNote
+productName: StellaNote
 copyright: Copyright © 2026 Mana
 
 directories:
@@ -12,7 +12,7 @@ files:
   - package.json
 
 protocols:
-  - name: StarNote Protocol
+  - name: StellaNote Protocol
     schemes:
       - starnote
 
@@ -33,7 +33,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: StarNote
+  shortcutName: StellaNote
   installerIcon: assets/icon.ico
   uninstallerIcon: assets/icon.ico
   installerHeaderIcon: assets/icon.ico
@@ -60,7 +60,7 @@ mac:
   artifactName: StarNote-${version}-${arch}.${ext}
 
 dmg:
-  title: StarNote
+  title: StellaNote
   background: assets/dmg-background.png
   iconSize: 104
   window:

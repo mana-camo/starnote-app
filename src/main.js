@@ -159,7 +159,7 @@ function notifyUser({ title, body, path: targetPath }) {
   if (!settings?.notificationsEnabled) return false;
   if (!Notification.isSupported()) return false;
   const notification = new Notification({
-    title: String(title || "StarNote"),
+    title: String(title || "StellaNote"),
     body: String(body || ""),
     icon: getAppIconPath(),
   });
@@ -236,14 +236,14 @@ function createAppMenu() {
           {
             label: app.name,
             submenu: [
-              { role: "about", label: "StarNote について" },
+              { role: "about", label: "StellaNote について" },
               { type: "separator" },
-              { role: "hide", label: "StarNote を隠す" },
+              { role: "hide", label: "StellaNote を隠す" },
               { role: "hideOthers", label: "ほかを隠す" },
               { role: "unhide", label: "すべて表示" },
               { type: "separator" },
               {
-                label: "StarNote を終了",
+                label: "StellaNote を終了",
                 accelerator: "CmdOrCtrl+Q",
                 click: () => {
                   isQuitting = true;
@@ -300,9 +300,10 @@ function createTray() {
   if (tray) return;
   try {
     tray = new Tray(getTrayIcon());
-    tray.setToolTip("StarNote");
+    tray.setToolTip("StellaNote");
     const menu = Menu.buildFromTemplate([
-      { label: "StarNote を開く", click: () => showMainWindow() },
+      { label: "StellaNote を開く", click: () => showMainWindow() },
+      { label: "Stella Rehearsal を開く", click: () => { showMainWindow(); if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL(`${APP_URL}/lab/rehearsal/`); } },
       {
         label: "再読み込み",
         click: () => {
@@ -393,7 +394,7 @@ function startInAppAuth(returnPath = "/") {
     parent: mainWindow || undefined,
     modal: false,
     backgroundColor: "#111111",
-    title: "StarNote — Discord ログイン",
+    title: "StellaNote — Discord ログイン",
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
@@ -459,7 +460,7 @@ async function checkForUpdates({ manual = false } = {}) {
       const payload = { version: latest, url: htmlUrl, mandatory };
       broadcast("starnote:update-available", payload);
       notifyUser({
-        title: mandatory ? `StarNote の必須アップデート（v${latest}）` : `StarNote v${latest} が公開されています`,
+        title: mandatory ? `StellaNote の必須アップデート（v${latest}）` : `StellaNote v${latest} が公開されています`,
         body: mandatory
           ? "引き続き利用するには最新版へ更新してください。"
           : "アプリ上部の「更新する」ボタンから更新できます。",
@@ -467,7 +468,7 @@ async function checkForUpdates({ manual = false } = {}) {
       return { updateAvailable: true, currentVersion, latestVersion: latest, url: htmlUrl, mandatory };
     }
     if (manual) {
-      notifyUser({ title: "StarNote", body: `最新バージョン（v${currentVersion}）を利用中です。` });
+      notifyUser({ title: "StellaNote", body: `最新バージョン（v${currentVersion}）を利用中です。` });
     }
     return { updateAvailable: false, currentVersion, latestVersion: currentVersion, url: RELEASES_URL, mandatory: false };
   } catch (err) {
@@ -505,7 +506,7 @@ function createMainWindow() {
     backgroundColor: "#111111",
     show: false,
     icon: getAppIconPath(),
-    title: "StarNote",
+    title: "StellaNote",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,

@@ -1,4 +1,4 @@
-# StarNote Desktop
+# StellaNote Desktop
 
 『学園アイドルマスター』非公式データベース・ツールサイト **StarNote**（`https://starnote-83w.pages.dev`）のデスクトップアプリ版です。  
 Windows / macOS / Linux に対応し、公開中の Web 版を常に最新の状態で利用できます。

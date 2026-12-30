@@ -1,7 +1,7 @@
 {
   "name": "starnote-app",
-  "version": "1.0.1",
-  "description": "StarNote",
+  "version": "1.0.0",
+  "description": "StellaNote",
   "main": "src/main.js",
   "author": "Mana",
   "license": "UNLICENSED",
